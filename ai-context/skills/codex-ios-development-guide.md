@@ -1,15 +1,15 @@
-# Codex & build-ios-apps iOS Development Playbook (iOSアプリ開発実践プロンプト集)
+# iOS Development Playbook — Antigravity / Codex (iOSアプリ開発実践プロンプト集)
 
-本ドキュメントは、OpenAI Codex および `plugins/build-ios-apps` プラグインを活用して、高品質なSwiftUIアプリをCLI優先・自律ループで構築・検証・デバッグするための実践プロンプト集（Cheatsheet）です。
+本ドキュメントは、Antigravity または OpenAI Codex（`plugins/build-ios-apps` 併用）と MobileBuildMCP を活用して、高品質なSwiftUIアプリをCLI優先・自律ループで構築・検証・デバッグするための実践プロンプト集（Cheatsheet）です。プロンプト中の "Build iOS Apps plugin" は Codex 利用時のみ有効で、Antigravity ではその一文を省いて使う。リリース前の網羅的な検証は `ai-context/workflows/autonomous_ios_verification.md` を使う。
 
 ---
 
 ## 1. 開発環境・プラグイン・スキル構成
 
 ### 1-1. コアツール
-- **Codex**: コード生成、リファクタリング、プロジェクトスキャフォールディングを自律実行するエージェント。
-- **plugins/build-ios-apps**: iOSアプリ開発に特化したOpenAI公式プラグイン。SwiftUIビュー構築、リファクタリング、デバッグワークフローを提供。
-- **XcodeBuildMCP**: スキーム一覧、ターゲットビルド、シミュレータ制御（起動・タップ・入力・スクロール）、スクリーンショット撮影、ログストリーミング、LLDBアタッチをCLIから操作可能にするMCPサーバー。
+- **Antigravity / Codex**: コード生成、リファクタリング、プロジェクトスキャフォールディングを自律実行するエージェント（どちらでも同じ規律で使う）。
+- **plugins/build-ios-apps**: iOSアプリ開発に特化したOpenAI公式プラグイン（Codex利用時）。SwiftUIビュー構築、リファクタリング、デバッグワークフローを提供。
+- **MobileBuildMCP（旧XcodeBuildMCP）**: スキーム一覧、ターゲットビルド、シミュレータ制御（起動・タップ・入力・スクロール）、スクリーンショット撮影、ログストリーミング、LLDBアタッチをCLIから操作可能にするMCPサーバー。
 - **xcodebuild / Tuist**: Xcode GUIを開かずにターミナルからビルド・テストを実行するCLI基盤。
 
 ### 1-2. 専門スキル一覧
@@ -35,7 +35,7 @@ Add the [FeatureName, e.g. onboarding flow] for this SwiftUI app.
 
 Constraints:
 - Reuse existing models, navigation patterns, and shared utilities.
-- Use XcodeBuildMCP to list the right targets or schemes, build the app, launch it, and capture screenshots if you need visual verification.
+- Use MobileBuildMCP to list the right targets or schemes, build the app, launch it, and capture screenshots if you need visual verification.
 - Keep the implementation focused on iPhone and iPad unless I explicitly ask for a shared iOS/macOS abstraction.
 - Tell me exactly which scheme, simulator, and checks you used.
 
@@ -80,7 +80,7 @@ Constraints:
 - Audit the flow first. Call out custom backgrounds, blur stacks, chips, buttons, sheets, and toolbars that should become native Liquid Glass and call out surfaces that should stay plain content.
 - Prefer system controls and native APIs like `glassEffect`, `GlassEffectContainer`, `glassEffectID`, `.buttonStyle(.glass)`, and `.buttonStyle(.glassProminent)` over custom blurs. Use `glassEffectID` with `@Namespace` only when a real morphing transition improves the flow.
 - Apply `glassEffect` after layout and visual modifiers, keep shapes consistent, and use `.interactive()` only on controls that actually respond to touch.
-- Use XcodeBuildMCP to build and run on an iOS 26 simulator, capture screenshots for the migrated flow, and mention exactly which scheme, simulator, and checks you used.
+- Use MobileBuildMCP to build and run on an iOS 26 simulator, capture screenshots for the migrated flow, and mention exactly which scheme, simulator, and checks you used.
 
 Deliver:
 - a concise migration plan for the flow
@@ -115,10 +115,10 @@ Deliver:
 ---
 
 ### 2-5. シミュレータ上での自律バグ再現・デバッグ
-XcodeBuildMCPを用いてシミュレータ上でバグを直接再現・特定し、最小限の修正と証拠を収集するプロンプト。
+MobileBuildMCPを用いてシミュレータ上でバグを直接再現・特定し、最小限の修正と証拠を収集するプロンプト。
 
 ```text
-Use the Build iOS Apps plugin and XcodeBuildMCP to reproduce this bug directly in Simulator, diagnose the root cause, and implement a small fix.
+Use the Build iOS Apps plugin and MobileBuildMCP to reproduce this bug directly in Simulator, diagnose the root cause, and implement a small fix.
 
 Bug report:
 [Describe the expected behavior, the actual bug, and any known screen or account setup.]
@@ -126,16 +126,46 @@ Bug report:
 Constraints:
 - First check whether a project, scheme, and simulator are already selected. If not, discover the right Xcode project or workspace, pick the app scheme, choose a simulator, and reuse that setup for the rest of the session.
 - Build and launch the app in Simulator, then confirm the right screen is visible with a UI snapshot or screenshot before you start interacting with it.
-- Drive the exact reproduction path yourself by tapping, typing, scrolling, and swiping in the simulator. Prefer accessibility labels or IDs over raw coordinates, and re-read the UI hierarchy before the next action when the layout changes.
+- Drive the exact reproduction path yourself by tapping, typing, scrolling, and swiping in the simulator. Use accessibility identifiers (required on every interactive element) instead of raw coordinates, and re-read the UI hierarchy with snapshot_ui before the next action when the layout changes.
 - Capture evidence while you debug: screenshots for visual state, simulator logs around the failure, and LLDB stack frames or variables if the bug looks like a crash or hang.
 - If the simulator is not already booted, boot one and tell me which device and OS you chose. If credentials or a special fixture are required, pause and ask only for that missing input.
 - Make the smallest code change that addresses the bug, then rerun the simulator flow and tell me exactly how you verified the fix.
 
 Deliver:
-- the reproduction steps Codex executed
+- the reproduction steps you executed
 - the key screenshots, logs, or stack details that explained the bug
 - the code fix and why it works
 - the simulator and scheme used for final verification
+```
+
+---
+
+### 2-6. 初回導入＆シミュレータ自律検証の一括実行（Antigravity / Codex 共通）
+新しいiOSリポジトリへ `MobileBuildMCP` のプロジェクト設定・検証用仕込み・初回自律検証ループを1発で適用・実行する際のコピペ用プロンプト。
+
+```text
+このiOSリポジトリに対して、以下の正本に従って初回セットアップからシミュレータ自律検証レポート出力まで一括で実施してください。
+
+参照正本:
+- ai-context/rules/ios_codex_development_policy.md
+- ai-context/skills/ios-ux-perf-review-criteria.md
+- ai-context/workflows/autonomous_ios_verification.md
+
+実行スコープ:
+1. Step 0（設定と仕込みの自動整備）
+   - `.mobilebuildmcp/config.yaml` が無ければ、`discover_projs` / `list_schemes` / `list_sims` で対象（`.xcworkspace` 優先の `workspacePath` または `projectPath`・本体スキーム・最新OSのiPhone）を自動検出し、`enabledWorkflows` に `simulator` / `ui-automation` / `debugging` / `simulator-management`、`sentryDisabled: true` を設定して生成する（既存があれば不足分を補完）。
+   - アプリ側の仕込み不足（全インタラクティブ要素の `.accessibilityIdentifier("画面名_要素名")`、検証用起動引数4種 `-UITest_MockHeavyData` / `-UITest_EmptyState` / `-UITest_NetworkError` / `-UITest_ProExpired`、`[Perf]` 構造化ログ）を確認し、不足があれば最小変更で先に実装する（起動引数分岐は必ず `#if DEBUG` で隔離）。
+2. フェーズ1〜3（ビルド・UI/UX巡回・状態別/性能検証）
+   - ビルド＆起動して全主要画面を巡回し、スクリーンショットと `snapshot_ui` を取得して採点→コード修正→再撮影のループを回す（同一指摘は最大3回まで）。
+   - 起動引数4種および環境設定（ダークモード・Dynamic Type最大）を切り替えて再検証し、`[Perf]` ログ（および可能なら `XCTMetric`）を解析してボトルネックをMVファースト原則に沿って改善する。
+3. フェーズ4（証跡レポートと30日評価サマリー出力）
+   - `docs/qa/autonomous/<YYYYMMDD>/report.md` に、修正前後スクリーンショット、UX/UI改善点、状態別結果、処理時間メトリクス変化、人間が実機で最終確認すべき項目のみを出力する。
+   - 最終回答末尾に、`SkillsBase/docs/operations/external_skill_30day_evaluations.md` へそのまま転記できる30日試行評価サマリー（実施日・対象アプリ名・所要時間・Critical/Major/Minor件数・実機確認項目数・ツール失敗や再試行回数・所見）を出力する。
+
+安全制約:
+- 本番APIキー・実ユーザーデータ・実課金は使用しない（スクリーンショットはモックデータのみ）。
+- `erase_sims` 等の破壊的コマンドは実行前に必ず確認する。
+- MCPツール一覧に `ui-automation` / `debugging` が未反映の場合は、`mobilebuildmcp` CLI フォールバックかセッション再読込を案内する。
 ```
 
 ---
