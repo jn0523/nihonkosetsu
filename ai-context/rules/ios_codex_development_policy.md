@@ -1,44 +1,83 @@
-# iOS Codex & build-ios-apps Development Policy (iOSネイティブ開発恒久規範)
+# iOS Native Development Policy — Antigravity / Codex & MobileBuildMCP (iOSネイティブ開発恒久規範)
 
-最終更新日: 2026-09-19
-目的: OpenAI Codex および `plugins/build-ios-apps` プラグインを用いたiOSネイティブアプリ開発において、高品質なSwiftUIコードの生成、自律的なビルド・デバッグループ、保守性の高いアーキテクチャ設計を徹底するための恒久ルールを定める。
+最終更新日: 2026-12-21
+目的: Antigravity / OpenAI Codex の両エージェントでiOSネイティブアプリを開発する際に、高品質なSwiftUIコードの生成、`MobileBuildMCP` を用いたシミュレータ自律検証ループ、保守性の高いアーキテクチャ設計を徹底するための恒久ルールを定める。
+
+> ファイル名は同期先リポジトリからの参照リンクを壊さないため旧名（`ios_codex_development_policy.md`）を維持している。
 
 ---
 
 ## 1. 開発環境とエージェントループの前提
 
-### 1-1. Codex および plugins/build-ios-apps の標準採用
-- 本リポジトリ群におけるiOSネイティブ開発は、OpenAI Codex と `plugins/build-ios-apps` プラグインの連携を前提とする。
-- 開発者は手動のXcode GUI操作に頼らず、Codexが自律的にプロジェクト構造を解析し、コード生成・修正・ビルド・検証を実行できるようにリポジトリを設計すること。
+### 1-1. エージェント非依存（Antigravity / Codex 両対応）の標準採用
+- 本リポジトリ群におけるiOSネイティブ開発は、**Antigravity** または **OpenAI Codex（`plugins/build-ios-apps` プラグイン併用）** のいずれでも同一の規律で実行できることを前提とする。
+- 特定エージェント固有の機能に依存した手順を正本へ書かず、MCP（`MobileBuildMCP`）・CLI（`xcodebuild` / `Tuist`）・本規範で共通化する（エージェント乗り換え時の手戻りを防ぐため）。
+- 開発者は手動のXcode GUI操作に頼らず、エージェントが自律的にプロジェクト構造を解析し、コード生成・修正・ビルド・検証を実行できるようにリポジトリを設計すること。
 
 ### 1-2. CLIファースト・ビルドループの原則
 - ビルド・テスト・検証のループは、Appleの `xcodebuild` または `Tuist` を用いた **CLI優先（ターミナル完結）** で実行すること。
 - Xcode GUIへの切り替えを不要とし、エージェントループ内でビルドエラーの検知・修正・テスト実行が高速に循環する構造を維持すること。
 
 ### 1-3. 最小限の検証ループ（Smallest Relevant Verification Loop）
-- コード修正のたびにアプリ全体のフルビルドを実行するのではなく、変更内容を証明できる最小限のコマンド（特定ターゲットのビルド、単一テストの実行、プレビュー検証など）をまず実行し、Codexの高速性を損なわないこと。
+- コード修正のたびにアプリ全体のフルビルドを実行するのではなく、変更内容を証明できる最小限のコマンド（特定ターゲットのビルド、単一テストの実行、プレビュー検証など）をまず実行し、エージェントループの高速性を損なわないこと。
 
 ---
 
-## 2. XcodeBuildMCP とシミュレータ自律デバッグ規律
+## 2. MobileBuildMCP とシミュレータ自律検証規律（必須規約）
 
-### 2-1. XcodeBuildMCP の活用前提
-- プロジェクト全体を扱い、シミュレータ上での動作確認、UI操作、ログ収集、画面キャプチャが必要となるフェーズでは、`XcodeBuildMCP` を活用すること。
+### 2-1. MobileBuildMCP（旧 XcodeBuildMCP）の利用前提
+- シミュレータ上での動作確認、UI操作、ログ収集、画面キャプチャ、LLDBデバッグが必要なフェーズでは `MobileBuildMCP`（Sentry製、v2.7.1で `XcodeBuildMCP` から改称）を利用すること。
+- 各iOSリポジトリ直下に `.mobilebuildmcp/config.yaml` を配置し、`enabledWorkflows` で少なくとも **`simulator` / `ui-automation` / `debugging`** を有効化する（既定では `simulator` のみ有効で、UI操作・LLDBが使えないため）。ダークモード等の環境切替を行う場合は `simulator-management` も有効化する。
+- 設定ひな形と適用手順は `ai-context/workflows/autonomous_ios_verification.md` を正本とする。
+- 旧設定（`.xcodebuildmcp/`、`XCODEBUILDMCP_*` 環境変数）を新規に作成しないこと。
+- 外部ツール導入として `AGENTS.md` の「外部Skill導入ルール」（30日試行・評価記録）に従う。
 
 ### 2-2. シミュレータ環境の自動検出と再利用
-- セッション開始時に、適切なXcodeプロジェクト/ワークスペース、アプリスキーム、シミュレータを自動検出し、以後のセッション全体で同一設定を安定して再利用すること。
+- セッション開始時に、適切なXcodeプロジェクト/ワークスペース、アプリスキーム、シミュレータを自動検出し、`sessionDefaults` または `session_set_defaults` で固定して以後のセッション全体で再利用すること。
 
-### 2-3. アクセシビリティ識別子（Accessibility ID）によるUI操作
-- シミュレータ上のUI自動操作（タップ、入力、スクロール、スワイプ）では、生の画面座標を推測して指定することを禁止する。
-- 必ずアクセシビリティラベルまたはアクセシビリティID（`.accessibilityIdentifier(...)`）をコード上に付与し、階層ツリーを再読込しながら安定した操作を行うこと。
+### 2-3. アクセシビリティ識別子（Accessibility ID）の付与義務
+- **すべてのインタラクティブ要素**（ボタン、テキスト入力欄、トグル、ピッカー、タブ、リンク、リスト/グリッドの行・セル、シート・アラートのアクション）に `.accessibilityIdentifier("画面名_要素名")` を付与することを**必須**とする。
+  - 命名規則: `UpperCamelCase画面名_lowerCamelCase要素名`（例: `RecipeList_addButton`, `Settings_themePicker`）。
+  - 動的要素: 安定した永続IDを末尾に付与する（例: `RecipeList_row_\(recipe.id)`）。配列インデックスは並び替えで変わるため使用禁止。
+- `accessibilityIdentifier` は自動操作用であり、VoiceOver用の `accessibilityLabel` の代替にはならない。アイコンのみのボタン等には別途適切なラベルを付与すること。
+- UI自動操作では生の画面座標の推測指定を禁止する。`snapshot_ui` で階層を取得し、識別子に対応する要素参照で操作し、レイアウト変化後は階層を再取得すること。
 
-### 2-4. 証拠（Evidence）の提示義務
+### 2-4. 検証用起動引数（Launch Arguments）の標準実装
+- `ProcessInfo.processInfo.arguments` を参照し、以下の状態・モックデータを注入できる仕組みを全iOSアプリで標準実装すること（AIがシミュレータ上で異常系・境界状態を再現可能にするため）。
+
+| 起動引数 | 注入する状態 | 主な検証目的 |
+| :--- | :--- | :--- |
+| `-UITest_MockHeavyData` | 大量データ（目安: 主要一覧 1,000件以上、画像付き要素を含む） | スクロール性能、検索・読込時間、メモリ |
+| `-UITest_EmptyState` | データ0件・初回起動（オンボーディング未完了） | 空状態UI、初回導線 |
+| `-UITest_NetworkError` | 全API呼び出しを通信エラー/5xx/タイムアウトで失敗させる | エラー表示、再試行導線、クラッシュ耐性 |
+| `-UITest_ProExpired` | 有料プラン失効済み＋Free上限超過データ保持 | 有料機能遮断、超過データ保全、新規作成ブロック（`app_validation_policy.md` 3-1） |
+
+- 判定ロジックは単一の型（例: `LaunchEnvironment`）へ集約し、`@Environment` 経由でモデル層へ注入する（View内に `ProcessInfo` 参照を散在させないため）。
+- 起動引数による分岐は必ず `#if DEBUG` で囲み、本番ビルドで有効化されないこと（審査・本番ユーザーへのモック混入防止）。
+- 判定は `arguments.contains("-UITest_...")` で行う（`-key value` 形式の `UserDefaults` 解釈に依存しないため）。複数引数の同時指定を許容すること。
+- MobileBuildMCPからは `build_run_sim` / `launch_app_sim` の `launchArgs` パラメータで渡す（`extraArgs` はビルド設定用であり誤用禁止）。
+
+### 2-5. 構造化ログ（OSLog）による処理時間計測
+- `os.Logger`（サブシステム=Bundle ID、カテゴリ=`Perf`）を用い、以下の処理の前後で処理時間（ms）を出力すること。
+  1. データ読み込み（DB/ファイル/API）
+  2. データ保存
+  3. 検索・フィルタ
+  4. 主要画面の初回描画（`.task` / `onAppear` 起点〜初回コンテンツ表示）
+- 形式は機械解析可能なキー=値で統一する（例: `[Perf] event=search screen=RecipeList count=1000 duration_ms=42`）。計測には `ContinuousClock` または `OSSignposter` を用いる。ログレベルは `.notice` 以上とする（`.info` / `.debug` は既定で保存されず、後から抽出できないため）。
+- ユーザー入力値・個人情報・トークン類はログに出力しない。動的値は `privacy: .private` を既定とし、件数・時間のみ `.public` とする。
+- 許容閾値と判定方法は `ai-context/skills/ios-ux-perf-review-criteria.md` を正本とする。
+
+### 2-6. 証拠（Evidence）の提示義務
+- 本節は、`AGENTS.md` に定める全スタック共通の「検証ファースト・証拠必須原則」における iOS / SwiftUI + `MobileBuildMCP`（旧 `XcodeBuildMCP`）での具体化ルールである。
 - バグ修正や画面変更完了の報告では、「修正しました」という言葉だけの報告を禁止する。
 - 以下の証拠（Evidence）を必ず収集・提示すること：
   1. 動作確認した **スキーム名** および **シミュレータ端末/OS名**
-  2. 画面のビジュアル状態を示す **スクリーンショット** またはUIスナップショット
+  2. 画面のビジュアル状態を示す **スクリーンショット** またはUIスナップショット（修正前後）
   3. エラー時・復帰時の **シミュレータログ**
   4. クラッシュ・ハングアップ解析時の **LLDBスタックフレーム / 変数情報**
+  5. 性能に関わる変更時の **`[Perf]` ログ処理時間** および **`XCTMetric` 計測結果**（修正前後比較）
+- スクリーンショットはモックデータで撮影し、実ユーザーデータ・認証情報を含めないこと。
+- リリース前の網羅的な自律検証は `ai-context/workflows/autonomous_ios_verification.md` に従う。
 
 ---
 

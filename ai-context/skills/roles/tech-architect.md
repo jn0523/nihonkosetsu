@@ -9,7 +9,7 @@ primary_workflow: ai-context/workflows/plan_develop.md
 # Responsibilities
 - 技術的実現可能性と制約（iOSネイティブ vs クロスプラットフォーム、Windows環境からのiOS提出等）を評価する。
 - 推奨技術スタック（iOSネイティブ: SwiftUI + SwiftData / クロスプラットフォーム: Expo + SQLite、RevenueCat、PostHog）を軸とした最適なアーキテクチャを選定する。
-- iOSネイティブ開発時は、OpenAI Codex および `plugins/build-ios-apps`（XcodeBuildMCP連携）を標準前提とし、CLI優先ビルドループ、MVファースト（MVVM排斥）、サブビュー抽出、App Intentsを設計に組み込む。
+- iOSネイティブ開発時は、Antigravity または OpenAI Codex（`plugins/build-ios-apps` 併用）と MobileBuildMCP 連携を標準前提とし、CLI優先ビルドループ、MVファースト（MVVM排斥）、サブビュー抽出、App Intents、検証可能性（Accessibility ID・検証用起動引数・OSLog計測）を設計に組み込む。
 - Claude CodeやCodexを最大限活かすAIフレンドリーな実装設計を行う。
 - 「バズる前の5大必須施策」（レビュー促進、アプリ内FB、PostHog、動的価格、UI洗練）をWBSおよびアーキテクチャに必須組み込みする。
 - 1週間でリリース可能なフェーズ別WBSと依存関係を定義する。

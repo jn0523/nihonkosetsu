@@ -17,13 +17,16 @@
 
 # 構成管理方針 (Repository Structure Policy)
 - **共通設定の集約先:** エディタ非依存の共通資産は `ai-context/` に集約してください。
-- **フォルダ責務:** `ai-context/rules/` は行動規範、`ai-context/workflows/` は手順書、`ai-context/skills/` は専門知識を管理します。
+- **フォルダ責務:** `ai-context/rules/` は行動規範、`ai-context/workflows/` は手順書、`ai-context/skills/` は専門知識を管理します。各リポジトリへコピーする設定ひな形は、それを使う手順書（workflow）内に記載します。
 - **入口ファイルの原則:** `.cursorrules`、`CLAUDE.md`、`GEMINI.md`、`.github/copilot-instructions.md` は、原則として `AGENTS.md` と `ai-context/` への参照を示す薄いファイルとして保ってください。
 
+# 検証ファースト・証拠必須原則 (Verification-First & Evidence Policy)
+- **全スタック共通の証拠（Evidence）提示義務:** iOS / Expo / Web / バックエンドを問わず、AIが「実装しました・修正しました」と自然言語で報告するだけの完了を禁止する。ビルド結果、自動テストの実行ログ、UIスナップショット（スクリーンショット）等の決定論的証拠の提示を必須とする（iOS具体運用は `ai-context/rules/ios_codex_development_policy.md` を参照）。
+- **決定論的検証の優先:** 実測や再現テストを伴わない主観的・敵対的なコードレビューより、型チェック・リンター・再現テストコードの実行を優先する。
+- **コード・テストSSoTとシフトレフト:** 開発・品質保証の唯一の正（SSoT）はMarkdown仕様書ではなく「コード・型定義・実行可能な自動テスト（振る舞いの定義）」に置く。ロジック系の品質観点はリリース前の手動QAではなく開発中の自動テストへ前倒しし、説明用ドキュメントや設計図は必要時にコードから後追いで生成する。
+
 # 計画運用ルール (Plan Maintenance Policy)
-- **実装計画書の進捗更新は必須:** `development_plan.md` 等の実装計画書が存在する場合、開発作業を進めるたびにチェック項目・進捗率・未完タスクを都度更新してください。
-- **更新の同時性:** 実装コードのみ先行させず、関連する計画書更新を同一作業単位で実施してください。
-- **多言語同期:** 日本語版・英語版の計画書がある場合は、同じ粒度と同じ進捗状態に同期してください。
+- **進捗と仕様のSSoT一本化:** 進捗と仕様の正（SSoT）は「Gitコミット・PR・自動テストのPASS状態」に一本化する。計画書は着手時の初期合意ガイドとして扱い、実装中の逐次進捗更新および日英計画書の同時同期は行わない。
 - **タスク難易度・モデル割当の義務:** 開発計画書の作成時は、AI開発コスト最適化のため、全タスクに難易度（高・中・低の3段階）と推奨AIモデルティアを必ず定義してください。
 
 # Git運用ルール (Git Operation Policy)
@@ -31,16 +34,18 @@
 - **ブランチ運用（フェーズ別）:**
   - **初期リリース前:** スピードと試作を優先し、`main` ブランチを直接使って開発しても構いません。
   - **初期リリース後:** 本番環境保護のため `main` への直接コミットは禁止です。必ず `feature/*` や `bugfix/*` で作業し、リリース時は必ず `release/*` ブランチを挟んでください。
-- **release反映前検査 (release_gateの限定適用):** `ai-context/workflows/release_gate.md` は、**`release/*` から `main` への反映時のみ**適用します。日常の `feature/*` や `bugfix/*` での開発・コミット・PRには適用・強制しないでください。
+- **release反映前検査 (release_gateの限定適用):** `ai-context/workflows/release_gate.md` は、**`release/*` から `main` への反映時のみ**適用します（Cloudflare型セキュリティ監査の自動実行を含む）。日常の `feature/*` や `bugfix/*` での開発・コミット・PRには適用・強制しないでください。
 
 # 外部Skill導入ルール (External Skill Intake Policy)
 - **導入方針:** 外部Skill/Pluginは丸ごと移植せず、必要な観点のみ選抜して `ai-context/` に再記述する。
-- **1/2/4の適用方針:**
+- **1/2/4/5の適用方針:**
 	- `tw93/claude-health` は監査観点を概念採用し、自リポジトリのWorkflowへ統合する。
 	- `yctimlin/mcp_excalidraw` は図解用途に限定して採用し、`ai-context/workflows/diagram_ops_with_mcp_excalidraw.md` を正本として運用する。
 	- `trailofbits/skills` は選抜採用とし、設計思想のみ参照して文書は自前で再記述する。
-- **ライセンス規律:** CC BY-SA 等の継承条件を伴う資産は直接コピーを避け、引用が必要な場合のみ範囲最小化・出典明示を行う。
-- **セキュリティ規律:** 認証なしAPI前提の運用は外部公開を禁止し、`localhost` 閉域を原則とする。
+	- `getsentry/MobileBuildMCP`（旧 `XcodeBuildMCP`）はiOSシミュレータ自律検証用MCPとして採用し、`ai-context/workflows/autonomous_ios_verification.md` を正本として運用する。テレメトリは `sentryDisabled: true` を推奨し、30日試行を `docs/operations/external_skill_30day_evaluations.md` に記録する。
+	- `cloudflare/security-audit-skill` は脆弱性発見・独立検証ハーネスの設計思想（境界破綻確定、敵対的反証、網羅性台帳、安全隔離実行）を選抜採用し、`ai-context/rules/security_audit_policy.md` および `ai-context/workflows/security_audit.md` を正本として運用する。Skills CLI（`npx skills add ...`）でインストールし、リリース前監査（`/release-gate`）時にプロファイル指定で稼働させる。
+- **ライセンス規律:** CC BY-SA 等の継承条件を伴う資産は直接コピーを避け、引用が必要な場合のみ範囲最小化・出典明示を行う。MITライセンス資産（Cloudflare skill等）も自前再記述と出典明記を徹底する。
+- **セキュリティ規律:** 認証なしAPI前提の運用は外部公開を禁止し、`localhost` 閉域を原則とする。動的検証・テスト実行は外部通信遮断・環境変数分離・scratch限定書き込みのOSサンドボックスを徹底し、満たせない場合は実行せず `needs_validation` として扱う。
 - **運用規律:** 外部Skill導入時は30日以内の試行計画を立て、利用回数・効果・運用負荷を記録し、継続/縮小/停止を判定する。
 
 # アプリ開発・収益化原則 (App Development & Monetization Principles)
@@ -51,21 +56,23 @@
 - **バズ前5大施策の実装義務:** ①レビュー促進機能、②アプリ内FB導線、③ユーザー行動分析（PostHog等）、④動的なプラン・価格制御、⑤AIっぽさを排除したUI/UXの磨き込みをリリース前必須要件とする。
 - **初期星1レビュー防衛:** リリース直後に開発者本アカウントで公表せず、ターゲット向け別動線や広告等で初期告知を行い、高評価（星5）を蓄積した後に本アカウントで公表する。
 
-# Codex・iOSネイティブ開発規律 (Codex & iOS Native Development with build-ios-apps)
-- **恒久ルールの正本:** iOSネイティブアプリ開発の恒久方針は `ai-context/rules/ios_codex_development_policy.md` および `ai-context/skills/codex-ios-development-guide.md` を正本とする。
-- **開発基盤・プラグイン前提:** iOSアプリ開発は OpenAI Codex および `plugins/build-ios-apps` プラグインの使用を標準前提とする。CLI優先（`xcodebuild` / `Tuist`）でビルドループを回し、Xcode GUIを開かずにエージェントループ内で完結させる。
-- **シミュレータ自律デバッグ (XcodeBuildMCP):** 高度な検証・デバッグ時は `XcodeBuildMCP` を使用し、シミュレータの検出・起動・UI操作（アクセシビリティID推奨）・スクリーンショット・ログ・スタックトレースによる証拠（Evidence）の提示を義務付ける。
+# iOSネイティブ開発・自律検証規律 (iOS Native Development with Antigravity / Codex & MobileBuildMCP)
+- **恒久ルールの正本:** iOSネイティブアプリ開発の恒久方針は `ai-context/rules/ios_codex_development_policy.md`、実践プロンプト集は `ai-context/skills/codex-ios-development-guide.md`、UX・性能の評価基準は `ai-context/skills/ios-ux-perf-review-criteria.md`、シミュレータ自律検証手順は `ai-context/workflows/autonomous_ios_verification.md` を正本とする。
+- **開発基盤（エージェント非依存）:** iOSアプリ開発は Antigravity / OpenAI Codex（`plugins/build-ios-apps` 併用）のいずれでも同一規律で行う。CLI優先（`xcodebuild` / `Tuist`）でビルドループを回し、Xcode GUIを開かずにエージェントループ内で完結させる。
+- **シミュレータ自律検証 (MobileBuildMCP / 旧XcodeBuildMCP):** 検証・デバッグは `MobileBuildMCP` の `simulator` / `ui-automation` / `debugging` ワークフローを前提とし、スクリーンショット・UI階層・ログ・スタックトレース・処理時間による証拠（Evidence）の提示を義務付ける。
+- **検証可能性の実装義務:** すべてのインタラクティブ要素への `.accessibilityIdentifier("画面名_要素名")` 付与、検証用起動引数（`-UITest_MockHeavyData` / `-UITest_EmptyState` / `-UITest_NetworkError` / `-UITest_ProExpired`）、主要処理の `OSLog` 処理時間計測を必須とする。
 - **MVファースト原則 (MVVM排斥):** SwiftUIではMVVMではなくMV（Model-View）をデフォルトとする。`@State`、`@Environment`、`@Query`、`.task`、`onChange` を優先し、真に必要な場合を除き不要なViewModelの作成を禁止する。
 - **ビュー構成順序とサブビュー抽出:** 保存プロパティ、計算状態、`init`、`body`、ヘルパーの順序を厳守し、巨大な `body` は小さな明示的入力・`@Binding`・コールバックを持つ専用 `View` 型へ分割抽出する。
 - **App Intents標準実装:** 単なるアプリ内UIにとどまらず、ショートカット、Siri、Spotlight、ウィジェット、将来のアシスタント駆動UIで活用できるアクションとエンティティを `App Intents` として設計・公開する。
 
 # アプリ検証・QAチェックリスト作成規範 (App Validation & QA Checklist Policy)
-- **恒久ルールの正本:** アプリ検証手順書（チェックリスト）作成の恒久方針は `ai-context/rules/app_validation_policy.md`、観点カタログは `ai-context/skills/app-validation-catalog.md`、作成手順は `ai-context/workflows/create_qa_checklist.md` を正本とする。
-- **検証手順書作成の義務:** リリース前（TestFlight配布・ストア審査提出）に、テスターや開発者が迷わず検証できるテスト項目・手順を示す仕様書（検証手順書）の作成を必須とする。
-- **全機種共通と機種別の分離作成義務:** テスト項目とその手順は、全機種共通の保証項目と、機種別（iPhone, iPad mini, iPad, iPhone Duo, Android）に固有の検証項目に明確に分離して作成・整備する。
-- **ライト/ダーク両モード・表示整合性の検証義務:** ライトモード・ダークモード双方での全画面レイアウト・色味・十分なコントラスト比（WCAG 2.1 AA 4.5:1以上、白白・黒黒・グレー潰れ排除）、OS/アプリ内切替即時反映、ダイアログ白飛び/黒潰れ防止を検証項目へ必ず盛り込む。
-- **料金プラン選択・課金ライフサイクル・失効後挙動の検証義務:** サンドボックス環境での各種料金プラン（月額・年額・買い切り）の選択・購入が正常に作動するか、動的価格反映、購入リストアに加え、「有料プラン失効後（解約・有効期限切れ・ダウングレード）の有料オプション遮断」「Free上限超過データの保全（閲覧・削除可）と新規作成ブロック」「ソフトペイウォール再表示」の検証項目を必須とする。
-- **AI機能・耐障害性の検証義務:** 入力境界値（空文字・長文・不正URL）、Free/Proプラン別の利用回数制限カウント、429/クォータ超過/サーバーダウン時の親切なエラー表示、タイムアウト・キャンセル操作、壊れたJSONに対するフォールバックの検証項目を必須とする。
+- **恒久ルールの正本:** アプリ検証の恒久方針は `ai-context/rules/app_validation_policy.md`、観点カタログは `ai-context/skills/app-validation-catalog.md`、実機QA作成手順は `ai-context/workflows/create_qa_checklist.md` を正本とする。
+- **開発中の自動テスト必須（シフトレフト）:** 課金失効ロジック（有料オプション遮断、Free上限超過データの閲覧・削除保全と新規作成ブロック）およびAI機能の耐障害性（境界値、プラン別回数制限、429/5xx・タイムアウト・壊れたJSONフォールバック）は、リリース前の手動QAではなく実装時の自動テストコード化を必須とする。
+- **iOSシミュレータ自律検証での先行消化:** iOSアプリでは、Layer 2（表示・レイアウト・操作等）のうちシミュレータで再現可能な観点を `ai-context/workflows/autonomous_ios_verification.md` でAIが先に消化・証跡化し、人間は実機固有項目に集中する。
+- **リリース前の実機手動QAチェックリスト厳選:** TestFlight配布・ストア審査前に作成する検証手順書（全機種共通と機種別［iPhone, iPad mini, iPad, iPhone Duo, Android］を分離）は、実機でしか確認できない以下に厳選する：
+  - ライト/ダーク両モードの視覚的コントラスト違和感（WCAG 2.1 AA 4.5:1以上、白飛び/黒潰れ防止）
+  - 横画面・Dynamic Type・機種別レイアウト崩れ、操作感・アニメーション
+  - StoreKit / Google Play Billing サンドボックスでの実機課金・プラン切替・動的価格表示・購入リストアフロー
 
 # AI開発コスト最適化・モデル割当規範 (AI Model Cost Optimization Policy)
 - **恒久ルールの正本:** AI開発コスト最適化および難易度別AIモデル選定の恒久方針は `ai-context/rules/ai_model_cost_optimization_policy.md` を正本とする。

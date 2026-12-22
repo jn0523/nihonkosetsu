@@ -18,13 +18,13 @@ description: Apple App Store / Google Play を中心としたアプリプラッ�
 
 # Auto Trigger Conditions
 
-このWorkflowは以下のタイミングで**自動的に発動**してください。
+このWorkflowの**フル監査（一次情報差分突合・ベースライン更新・Improvement Proposals 3件以上）**は、以下のタイミングで**自動的に発動**してください。
 
-1. 企画書作成時（`ai-context/workflows/plan_apps.md` 実行時）
-2. 最終リリース判定時（`ai-context/workflows/release_gate.md` 実行時）
+1. 最終リリース判定時（`ai-context/workflows/release_gate.md` 実行時）
+2. 明示的なフル監査要求時（以下の語が要求に含まれる場合）
+   `App Store` `Google Play` `審査` `リジェクト` `ストアポリシー` `配布契約` `IAP` `メタデータ`
 
-加えて、以下の語が要求に含まれる場合も自動発動対象です。
-`App Store` `Google Play` `審査` `リジェクト` `ストアポリシー` `配布契約` `IAP` `メタデータ`
+※ 初期企画時（`ai-context/workflows/plan_apps.md`）および開発計画時（`plan_develop.md`）は、本Workflowをフル実行せず、致命的NG（レッドライン・重大ブロッカー）の簡易チェックのみに適用を限定する。
 
 
 # Authoritative Sources（一次情報）

@@ -180,7 +180,7 @@ GUIから作成した設定や、手動でファイルを作成する場合は�
    * **Rules:** `~/.gemini/GEMINI.md` （Windowsの場合は `C:\Users\ユーザー名\.gemini\GEMINI.md`）
   * **Workflows:** `~/.gemini/antigravity/global_workflows/ファイル名.md`
   * **Skills:** `~/.gemini/antigravity/skills/`
-  * **MCP設定:** `~/.gemini/antigravity/mcp_config.json`
+  * **MCP設定:** `~/.gemini/config/mcp_config.json`（※旧パス `~/.gemini/antigravity/mcp_config.json` ではない点に注意）
 * **ワークスペース設定（プロジェクト固有）**
    * **Rules:** `プロジェクトルート/ai-context/rules/ファイル名.md`
    * **Workflows:** `プロジェクトルート/ai-context/workflows/ファイル名.md`
@@ -326,15 +326,17 @@ Gitのコミットメッセージを、Conventional Commits of specifications �
 | :--- | :--- | :--- |
 | **入口ルール (SSoT)** | `AGENTS.md` | すべてのエディタが常時読み込む。逆算思考、事前需要検証、MVP1週間原則、バズ前5大施策、初期星1防衛を必須化。 |
 | **行動規範 (Rules)** | `ai-context/rules/app_monetization_policy.md` | アプリ開発・課金・ストア審査・ローンチ防衛における恒久的な制約と行動規範。 |
-|  | `ai-context/rules/ios_codex_development_policy.md` | Codex + `plugins/build-ios-apps` 前提のiOS開発恒久規範（CLI優先、MVファースト、App Intents）。 |
+|  | `ai-context/rules/ios_codex_development_policy.md` | Antigravity / Codex 両対応のiOS開発恒久規範（CLI優先、MobileBuildMCP、Accessibility ID必須、検証用起動引数、OSLog計測、MVファースト、App Intents）。 |
 | **プラットフォーム基準** | `ai-context/rules/app_platform_policy_baseline.md` | App Store / Google Play の審査基準（EULA・プライバシーポリシー・動的価格等）。 |
 | **専門知識 (Skills)** | `ai-context/skills/app-monetization-playbook.md` | 9段階フロー、Expo+SQLite+RevenueCat+PostHog設計、デコイ・アンカリング価格、B2B展開のチートシート。 |
-|  | `ai-context/skills/codex-ios-development-guide.md` | Codex + `plugins/build-ios-apps` 実践プロンプト集（ビルド、リファクタリング、Liquid Glass、App Intents、デバッグ）。 |
+|  | `ai-context/skills/codex-ios-development-guide.md` | iOS開発実践プロンプト集（ビルド、リファクタリング、Liquid Glass、App Intents、デバッグ、初回導入＆自律検証。Antigravity / Codex 共通）。 |
+|  | `ai-context/skills/ios-ux-perf-review-criteria.md` | UI/HIG・ペルソナUX・SwiftUI性能の自律採点基準（閾値・XCTMetric合格基準・AIっぽさ排除）。 |
 | **専門ロール (Roles)** | `ai-context/skills/roles/` | `product-planner`（逆算・ニッチ選定）、`tech-architect`（Expo/RevenueCat/WBS）、`marketing-operator`（Build in Public/星1防衛）、`finance-risk-controller`（逆算収支・デコイ）、`ui-designer`（AIっぽさ排除・ソフトPaywall）に専門性を分散注入。 |
 | **実行手順 (Workflows)** | `ai-context/workflows/plan_apps.md` | 企画書生成時に逆算収支、事前需要検証、バズ前5大施策要件、App Intentsを自動ヒアリング・定義。 |
-|  | `ai-context/workflows/plan_develop.md` | 開発計画策定時に1週間MVPスプリント、推奨スタック、Codex開発前提、バズ前5大施策WBSを自動構築。 |
+|  | `ai-context/workflows/plan_develop.md` | 開発計画策定時に1週間MVPスプリント、推奨スタック、Antigravity / Codex 共通開発前提、バズ前5大施策WBSを自動構築。 |
 |  | `ai-context/workflows/generatepost.md` | SNS拡散（冒頭の痛み訴求、17:40投稿、スクショ）、Build in Public、事前需要モック投稿の生成。 |
 |  | `ai-context/workflows/post_release_operations.md` | リリース後のPostHog行動分析、アプリ内FB収集、初期星1防衛判定、PMF・ユニットエコノミクス最適化。 |
+|  | `ai-context/workflows/autonomous_ios_verification.md` | MobileBuildMCPでシミュレータを自律操作し、UI/UX巡回・状態別/負荷検証・修正・証跡レポートまで回す（`.mobilebuildmcp/config.yaml` ひな形を含む）。 |
 
 ### 7-2. 開発・収益化のキーコンセプト
 - **逆算思考 (Reverse Thinking):** 目標月商（例: 20万円）から必要有料会員数（167人）・CVR（1%）・必要MAU（16,700人）・許容CPAを逆算。
@@ -344,12 +346,52 @@ Gitのコミットメッセージを、Conventional Commits of specifications �
 - **初期星1レビュー防衛戦略:** リリース直後は本アカウントで公表せず、別動線で星5レビューを10〜20件蓄積した後に本公表。
 - **B2B受託・AIコンサル展開:** アプリ資産とAI開発ノウハウをアナログ企業向け独自iOSアプリへ横展開し、月数十万円の高単価収益化を実現。
 
-### 7-3. CodexによるiOSネイティブ開発規律（plugins/build-ios-apps）
-iOSネイティブアプリ開発は、OpenAI Codex および `plugins/build-ios-apps` プラグインの使用を標準前提としています。
+### 7-3. iOSネイティブ開発・自律検証規律（Antigravity / Codex & MobileBuildMCP）
+iOSネイティブアプリ開発は、Antigravity または OpenAI Codex（`plugins/build-ios-apps` 併用）のどちらでも同じ規律で進められるようにしています。
 - **CLI優先ビルドループ:** Xcode GUIを開かず、Appleの `xcodebuild` または `Tuist` を用いてターミナルからビルド・テスト・検証を完結。
-- **XcodeBuildMCP連携:** シミュレータの検出・起動、アクセシビリティIDによるUI操作、スクリーンショット、ログ、LLDBスタック収集を自律実行し、バグ修正や画面変更の証拠（Evidence）を提示。
+- **MobileBuildMCP連携（旧XcodeBuildMCP）:** `simulator` / `ui-automation` / `debugging` ワークフローで、シミュレータの検出・起動、アクセシビリティIDによるUI操作、スクリーンショット、ログ、LLDBスタック収集を自律実行し、バグ修正や画面変更の証拠（Evidence）を提示。
+- **シミュレータ自律検証ループ:** 検証用起動引数（大量データ・空状態・通信エラー・課金失効）と `OSLog` / `XCTMetric` を使い、AIがUI/UX・性能を採点・修正して証跡レポートを出す（人間は実機固有の項目のみ確認）。
 - **MVファースト原則（MVVM排斥）:** 肥大化したViewModelを排し、`@State`, `@Environment`, `@Query`, `.task`, `onChange` を用いたSwiftUIネイティブのMV設計を徹底。
 - **サブビュー抽出とファイル順序:** 巨大な `body` を禁止し、明示的入力・`@Binding`・コールバックを持つ専用 `View` 型へ分割。
 - **App Intents標準実装:** ショートカット、Siri、Spotlight、将来のアシスタント駆動UIで外部から呼び出せるアクションとエンティティを設計。
+
+### 7-4. iOSシミュレータ自律検証 クイックスタート（使い方ガイド）
+別のMacや数か月後に見返しても迷わず導入・運用できるよう、初回セットアップからリリースゲートまでの最短手順をまとめます。
+
+#### Step 1: Mac本体の初回セットアップ（マシンごと1回のみ）
+- **前提環境:** macOS 14.5以降・Xcode 16.x以降（`xcode-select -p` で有効なXcodeを確認）。
+- **`MobileBuildMCP` のインストール（いずれか1つ）:**
+  - 推奨（Homebrew）: `brew tap getsentry/xcodebuildmcp && brew install mobilebuildmcp`
+  - Homebrew / Node未導入時: [getsentry/MobileBuildMCP Releases](https://github.com/getsentry/MobileBuildMCP/releases) の公式 `darwin-arm64.tar.gz` を SHA-256 検証のうえ `~/.local/opt/mobilebuildmcp` へ展開し、`~/.local/bin/mobilebuildmcp` へシンボリックリンクを作成
+  - 代替（Node.js 18+）: `npx -y mobilebuildmcp@latest mcp`（グローバル導入不要）
+- **Antigravity グローバルMCP設定:** `~/.gemini/config/mcp_config.json` に以下を登録する（`command` は `which mobilebuildmcp` の絶対パス、または `"npx"` に読み替える）。
+  ```json
+  {
+    "mcpServers": {
+      "MobileBuildMCP": {
+        "command": "/Users/<user>/.local/bin/mobilebuildmcp",
+        "args": ["mcp"],
+        "env": {
+          "MOBILEBUILDMCP_SENTRY_DISABLED": "true"
+        }
+      }
+    }
+  }
+  ```
+- **反映:** 保存後に **Antigravity を再起動**し、MCPツール一覧に `MobileBuildMCP` が表示されることを確認する。
+
+#### Step 2: 各iOSリポジトリでの初回導入・自律検証（AIへ依頼）
+1. 対象iOSリポジトリをワークスペースで開き、`ai-context/skills/codex-ios-development-guide.md` の **「2-6. 初回導入＆シミュレータ自律検証の一括実行」** のプロンプトをそのまま貼って実行する（2回目以降の単発検証は `ai-context/workflows/autonomous_ios_verification.md` を指定すればよい）。
+2. AIが以下の流れを自律的に実行する：
+   - `discover_projs` / `list_schemes` / `list_sims` で対象を特定し、`.mobilebuildmcp/config.yaml` を自動生成（既存ファイルがある場合は `enabledWorkflows` 不足分を補完）。
+   - アプリ側の仕込み不足（Accessibility ID、検証用起動引数4種、`[Perf]` ログ）を検出し、`#if DEBUG` 隔離のうえ最小変更で補完。
+   - ビルド・UI/UX巡回（スクリーンショット＋`snapshot_ui`＋採点→修正→再撮影、最大3ループ）・状態別/性能検証を実行。
+   - `docs/qa/autonomous/<YYYYMMDD>/report.md` と、30日試行評価サマリーを出力。
+3. **補足:** 初回に `.mobilebuildmcp/config.yaml` を生成・変更した直後、`ui-automation` / `debugging` ツールがまだMCPツール一覧に見えない場合は、セッションまたはエディタを再読込してください（その間は `mobilebuildmcp <workflow> <tool>` のCLIフォールバックも利用可能）。
+
+#### Step 3: 人間の実機確認・記録・リリースゲート
+1. `docs/qa/autonomous/<YYYYMMDD>/report.md` 末尾の **「人間が実機で最終確認すべき項目」だけ** を実機で確認し、`ai-context/workflows/create_qa_checklist.md` のチェックリストへ反映する。
+2. 30日試行期間中（評価期限: `2027-01-20`）は、最終回答末尾に出力された評価サマリーを `SkillsBase/docs/operations/external_skill_30day_evaluations.md` へ追記する。
+3. `release/*` → `main` 反映時に、`ai-context/workflows/release_gate.md` の必須ゲートとして上記証跡レポートを提出する。
 
 

@@ -76,7 +76,7 @@ graph TD
 - **フロントエンド（2大標準）:**
   - **iOS Native (`SwiftUI` / SwiftData) [推奨]:** 
     - 採用条件: iOS特化アプリ、最新OS機能（App Intents, Live Activities, Liquid Glass等）の活用、超高速・高ネイティブ操作感。
-    - **開発前提:** OpenAI Codex および `plugins/build-ios-apps` プラグインを採用。XcodeBuildMCP連携によりCLI優先でビルド・検証・デバッグを完結。詳細は `ai-context/skills/codex-ios-development-guide.md` を参照。
+    - **開発前提:** Antigravity または OpenAI Codex（`plugins/build-ios-apps` 併用）を採用。MobileBuildMCP連携によりCLI優先でビルド・検証・デバッグを完結。詳細は `ai-context/skills/codex-ios-development-guide.md` を参照。
   - **クロスプラットフォーム (`Expo / React Native`) [推奨]:**
     - 採用条件: Reactスキル活用、Windows環境からのiOS審査提出（EAS Build）、将来のAndroid同時展開。
 - **ローカルデータベース:** `SwiftData`（iOSネイティブ） または `Expo SQLite`（Expo）
@@ -87,10 +87,10 @@ graph TD
   - メリット: セッション録画、ファネル分析、機能フラグ、カスタムイベント分析が容易。
 
 ### 3-2. AI開発ツールの実践的活用
-- **Codex (`plugins/build-ios-apps`):** iOSネイティブ開発の標準エージェント。プロンプト指示によるスキャフォールディング、MVファースト設計、専用サブビュー抽出、XcodeBuildMCPによるシミュレータ自律デバッグを実行。
+- **Antigravity / Codex (`plugins/build-ios-apps`):** iOSネイティブ開発の標準エージェント（どちらでも同一規律）。プロンプト指示によるスキャフォールディング、MVファースト設計、専用サブビュー抽出、MobileBuildMCPによるシミュレータ自律デバッグを実行。
 - **Claude Code:** ターミナルから自然言語のみでコード生成・修正。MCPサーバーと連携し、リポジトリ探索やファイル編集を自律実行。
 - **Claude Design / ChatGPT:** UIモックアップ作成、アイコン・素材生成、背景透過処理、App Storeプレビュー画像の自動生成。
-- **MCP (Model Context Protocol):** `XcodeBuildMCP`（iOSビルド・シミュレータ制御）やApp Store Connectメタデータ自動化に活用。
+- **MCP (Model Context Protocol):** `MobileBuildMCP`（iOSビルド・シミュレータ制御）やApp Store Connectメタデータ自動化に活用。
 
 ### 3-3. ストア審査コンプライアンス（リジェクト防止）
 - **EULA・プライバシーポリシー:** Paywall画面およびApp Store Connect説明文に必ずリンクを明記する。
